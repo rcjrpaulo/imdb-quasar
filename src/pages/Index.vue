@@ -7,7 +7,7 @@
           <div class="input-page window-width bg-light column items-center no-wrap">
             <div class="input-card shadow-4 bg-white column items-center justify-center no-wrap">
               <div class="full-width">
-                <q-toolbar color="secondary">
+                <q-toolbar>
                   <q-icon name="edit" />
                   <q-toolbar-title>
                     Login
@@ -15,18 +15,10 @@
                 </q-toolbar>
 
                 <div class="layout-view layout-padding">
-                  <q-field
-                    icon="cloud"
-                    label="Email"
-                    helper="Helper"
-                  >
+                  <q-field label="Email">
                     <q-input v-model="credentials.email" />
                   </q-field>
-                  <q-field
-                    icon="cloud"
-                    label="Senha"
-                    helper="Helper"
-                  >
+                  <q-field label="Senha">
                     <q-input type="password" v-model="credentials.password" />
                   </q-field>
                   <div class="submit row reverse" style="margin-top: 20px;">
@@ -48,7 +40,7 @@
           <div class="input-page window-width bg-light column items-center no-wrap">
             <div class="input-card shadow-4 bg-white column items-center justify-center no-wrap">
               <div class="full-width">
-                <q-toolbar color="secondary">
+                <q-toolbar>
                   <q-icon name="edit" />
                   <q-toolbar-title>
                     Cadastro de usuário
@@ -56,25 +48,13 @@
                 </q-toolbar>
 
                 <div class="layout-view layout-padding">
-                  <q-field
-                    icon="cloud"
-                    label="Nome do usuário"
-                    helper="Helper"
-                  >
+                  <q-field label="Nome do usuário">
                     <q-input v-model="credentials.name" />
                   </q-field>
-                  <q-field
-                    icon="cloud"
-                    label="Email de autenticação"
-                    helper="Helper"
-                  >
+                  <q-field label="Email de autenticação">
                     <q-input v-model="credentials.email" />
                   </q-field>
-                  <q-field
-                    icon="cloud"
-                    label="Senha"
-                    helper="Helper"
-                  >
+                  <q-field label="Senha">
                     <q-input type="password" v-model="credentials.password" />
                   </q-field>
                   <div class="submit row reverse" style="margin-top: 20px;">
@@ -103,7 +83,6 @@
       <q-card @click="carregaDetalhes(filme.id)" :key="filme.id" v-for="(filme) in filmes" class="my-card col-3">
         <q-img
           :src="'https://image.tmdb.org/t/p/w500/' + filme.poster_path" :alt="filme.original_title"
-          basic
         >
           <div class="absolute-bottom text-subtitle2 text-center">
             {{ filme.title }}
@@ -117,21 +96,18 @@
         :maximized="maximizedToggle"
         transition-show="slide-up"
         transition-hide="slide-down"
-        content-style="'opacity: 0.5"
-        @click="dialog = false"
+        auto-close
       >
         <q-img
           v-if="filmeDetalhes && filmeDetalhes.poster_path"
           :src="'https://image.tmdb.org/t/p/w500/' + filmeDetalhes.poster_path"
-          basic
-          content-style="'opacity: 0.9"
         >
           <q-card class="bg-dark text-white relative-position">
             <q-bar>
               <q-space />
 
               <q-btn dense flat icon="close">
-                <q-tooltip content-class="bg-white text-primary">Close</q-tooltip>
+                <q-tooltip class="bg-white text-primary">Close</q-tooltip>
               </q-btn>
             </q-bar>
 
@@ -165,6 +141,13 @@
 </style>
 
 <script>
+// API do TMDB; a chave vem do .env (ver .env.example e README)
+const TMDB_API_URL = 'https://api.themoviedb.org/3'
+const TMDB_API_KEY = import.meta.env.QCLI_TMDB_API_KEY
+
+// API de autenticação (Laravel) usada no login e no cadastro
+const AUTH_API_URL = 'http://apiauth.localhost/api'
+
 export default {
   name: 'PageIndex',
   data: function () {
@@ -183,38 +166,53 @@ export default {
     this.carregaFilmes()
   },
   methods: {
+    buscaNoTmdb (caminho) {
+      return this.$axios.get(TMDB_API_URL + caminho, {
+        params: { api_key: TMDB_API_KEY, language: 'pt-BR' }
+      })
+    },
     carregaDetalhes (filmeId) {
-      this.$axios.get('https://api.themoviedb.org/3/movie/' + filmeId + '?api_key=f661bc3a7d6de05dd66918f3816b5c45&language=pt-BR').then((response) => {
+      this.buscaNoTmdb('/movie/' + filmeId).then((response) => {
         this.filmeDetalhes = response.data
         this.dialog = true
       })
     },
     carregaFilmes () {
-      this.$axios.get('https://api.themoviedb.org/3/movie/popular?api_key=f661bc3a7d6de05dd66918f3816b5c45&language=pt-BR').then((response) => {
-        this.filmes = response.data.results
-      })
+      if (!TMDB_API_KEY) {
+        this.$q.notify({
+          type: 'warning',
+          message: 'Defina QCLI_TMDB_API_KEY no arquivo .env para carregar os filmes.'
+        })
+        return
+      }
+
+      this.buscaNoTmdb('/movie/popular')
+        .then((response) => {
+          this.filmes = response.data.results
+        })
+        .catch((error) => {
+          this.$q.notify({
+            type: 'negative',
+            message: 'Erro ao carregar os filmes do TMDB: ' + error.message
+          })
+        })
     },
     logar () {
-      let self = this
-      let email = this.credentials.email
-      let password = this.credentials.password
-      this.$axios.post('http://apiauth.localhost/api/login?password=' + password + '&email=' + email)
-        .then((response) => {
-          self.logado = 1
+      const { email, password } = this.credentials
+      this.$axios.post(AUTH_API_URL + '/login', null, { params: { password, email } })
+        .then(() => {
+          this.logado = 1
         })
         .catch((error) => {
           alert('Login Inválido! ' + error.message)
-          self.logado = 0
+          this.logado = 0
         })
     },
     registrar () {
-      let self = this
-      let name = this.credentials.name
-      let email = this.credentials.email
-      let password = this.credentials.password
-      this.$axios.post('http://apiauth.localhost/api/register?password=' + password + '&email=' + email + '&name=' + name)
-        .then((response) => {
-          self.telaRegistro = 0
+      const { name, email, password } = this.credentials
+      this.$axios.post(AUTH_API_URL + '/register', null, { params: { password, email, name } })
+        .then(() => {
+          this.telaRegistro = 0
           alert('Registrado com sucesso!')
         })
         .catch((error) => {

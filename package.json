@@ -1,39 +1,40 @@
 {
-  "name": "aps",
-  "version": "0.0.1",
-  "description": "aps description",
-  "productName": "aps",
-  "cordovaId": "org.cordova.quasar.app",
+  "name": "imdb-quasar",
+  "version": "0.1.0",
+  "description": "Lista de filmes populares do TMDB (trabalho de faculdade - APS)",
+  "productName": "PopFilmes",
   "author": "Paulo e Estevao",
+  "type": "module",
   "private": true,
   "scripts": {
-    "lint": "eslint --ext .js,.vue src",
-    "test": "echo \"No test specified\" && exit 0"
+    "dev": "quasar dev",
+    "dev:electron": "quasar dev -m electron",
+    "build": "quasar build",
+    "build:electron": "quasar build -m electron",
+    "lint": "eslint -c ./eslint.config.js \"./src*/**/*.{js,cjs,mjs,vue}\"",
+    "test": "echo \"No test specified\" && exit 0",
+    "postinstall": "quasar prepare --silent"
   },
   "dependencies": {
-    "@quasar/extras": "^1.0.0",
-    "axios": "^0.18.1",
-    "quasar": "^1.0.0",
-    "vue-i18n": "^8.0.0"
+    "@quasar/extras": "^2.1.0",
+    "axios": "^1.23.0",
+    "quasar": "^2.37.0",
+    "vue": "^3.5.48",
+    "vue-i18n": "^11.6.0",
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
-    "@quasar/app": "^1.0.0",
-    "@vue/eslint-config-standard": "^4.0.0",
-    "babel-eslint": "^10.0.1",
-    "devtron": "^1.4.0",
-    "electron": "^5.0.10",
-    "electron-debug": "^3.0.1",
-    "electron-devtools-installer": "^2.2.4",
-    "eslint": "^5.10.0",
-    "eslint-loader": "^2.1.1",
-    "eslint-plugin-vue": "^5.0.0"
+    "@eslint/js": "^10.0.1",
+    "@quasar/app-vite": "^3.11.0",
+    "autoprefixer": "^10.7.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.14.0",
+    "globals": "^17.15.1",
+    "postcss": "^8.5.35",
+    "vite-plugin-checker": "^1.1.0",
+    "vue-eslint-parser": "^10.5.1"
   },
   "engines": {
-    "node": ">= 8.9.0",
-    "npm": ">= 5.6.0",
-    "yarn": ">= 1.6.0"
-  },
-  "browserslist": [
-    "last 1 version, not dead, ie >= 11"
-  ]
+    "node": ">= 26 || ^24 || ^22.22.0"
+  }
 }

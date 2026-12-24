@@ -1,0 +1,11 @@
+{
+  "name": "imdb-quasar-electron",
+  "version": "0.1.0",
+  "description": "Quasar Electron Folder",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2"
+  }
+}
