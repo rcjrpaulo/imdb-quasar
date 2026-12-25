@@ -11,8 +11,11 @@
     "dev:electron": "quasar dev -m electron",
     "build": "quasar build",
     "build:electron": "quasar build -m electron",
-    "lint": "eslint -c ./eslint.config.js \"./src*/**/*.{js,cjs,mjs,vue}\"",
-    "test": "echo \"No test specified\" && exit 0",
+    "lint": "eslint -c ./eslint.config.js \"./src*/**/*.{js,cjs,mjs,vue}\" \"./test/**/*.js\"",
+    "test": "vitest run --coverage",
+    "test:unit": "vitest",
+    "test:unit:ci": "vitest run",
+    "coverage": "vitest run --coverage",
     "postinstall": "quasar prepare --silent"
   },
   "dependencies": {
@@ -26,12 +29,16 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@quasar/app-vite": "^3.11.0",
+    "@quasar/quasar-app-extension-testing-unit-vitest": "^3.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vue/test-utils": "^2.6.0",
     "autoprefixer": "^10.7.1",
     "eslint": "^10.17.0",
     "eslint-plugin-vue": "^10.14.0",
     "globals": "^17.15.1",
     "postcss": "^8.5.35",
     "vite-plugin-checker": "^1.1.0",
+    "vitest": "^5.1.2",
     "vue-eslint-parser": "^10.5.1"
   },
   "engines": {

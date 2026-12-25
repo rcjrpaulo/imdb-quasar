@@ -13,6 +13,9 @@ node_modules
 /dist-electron
 /quasar.config.*.temporary.compiled*
 
+# Test coverage report
+/coverage
+
 # Cordova related directories and files
 /src-cordova/node_modules
 /src-cordova/platforms

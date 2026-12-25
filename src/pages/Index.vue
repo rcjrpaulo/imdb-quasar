@@ -87,6 +87,11 @@
           <div class="absolute-bottom text-subtitle2 text-center">
             {{ filme.title }}
           </div>
+          <template #error>
+            <div class="absolute-bottom text-subtitle2 text-center">
+              {{ filme.title }}
+            </div>
+          </template>
         </q-img>
       </q-card>
 
@@ -99,27 +104,15 @@
         auto-close
       >
         <q-img
-          v-if="filmeDetalhes && filmeDetalhes.poster_path"
+          v-if="filmeDetalhes.poster_path"
           :src="'https://image.tmdb.org/t/p/w500/' + filmeDetalhes.poster_path"
         >
-          <q-card class="bg-dark text-white relative-position">
-            <q-bar>
-              <q-space />
-
-              <q-btn dense flat icon="close">
-                <q-tooltip class="bg-white text-primary">Close</q-tooltip>
-              </q-btn>
-            </q-bar>
-
-            <q-card-section>
-              <div class="text-h6 text-center">{{ filmeDetalhes.title }}</div>
-            </q-card-section>
-
-            <q-card-section class="text-center">
-              {{ filmeDetalhes.overview }}
-            </q-card-section>
-          </q-card>
+          <detalhes-filme :filme="filmeDetalhes" />
+          <template #error>
+            <detalhes-filme :filme="filmeDetalhes" />
+          </template>
         </q-img>
+        <detalhes-filme v-else :filme="filmeDetalhes" />
       </q-dialog>
     </div>
   </div>
@@ -141,15 +134,17 @@
 </style>
 
 <script>
+import DetalhesFilme from '@/components/DetalhesFilme.vue'
+
 // API do TMDB; a chave vem do .env (ver .env.example e README)
 const TMDB_API_URL = 'https://api.themoviedb.org/3'
-const TMDB_API_KEY = import.meta.env.QCLI_TMDB_API_KEY
 
 // API de autenticação (Laravel) usada no login e no cadastro
 const AUTH_API_URL = 'http://apiauth.localhost/api'
 
 export default {
   name: 'PageIndex',
+  components: { DetalhesFilme },
   data: function () {
     return {
       titulo: 'PopFilmes',
@@ -168,17 +163,24 @@ export default {
   methods: {
     buscaNoTmdb (caminho) {
       return this.$axios.get(TMDB_API_URL + caminho, {
-        params: { api_key: TMDB_API_KEY, language: 'pt-BR' }
+        params: { api_key: import.meta.env.QCLI_TMDB_API_KEY, language: 'pt-BR' }
       })
     },
     carregaDetalhes (filmeId) {
-      this.buscaNoTmdb('/movie/' + filmeId).then((response) => {
-        this.filmeDetalhes = response.data
-        this.dialog = true
-      })
+      this.buscaNoTmdb('/movie/' + filmeId)
+        .then((response) => {
+          this.filmeDetalhes = response.data
+          this.dialog = true
+        })
+        .catch((error) => {
+          this.$q.notify({
+            type: 'negative',
+            message: 'Erro ao carregar os detalhes do filme: ' + error.message
+          })
+        })
     },
     carregaFilmes () {
-      if (!TMDB_API_KEY) {
+      if (!import.meta.env.QCLI_TMDB_API_KEY) {
         this.$q.notify({
           type: 'warning',
           message: 'Defina QCLI_TMDB_API_KEY no arquivo .env para carregar os filmes.'
@@ -221,6 +223,8 @@ export default {
     },
     deslogar () {
       this.logado = 0
+      // não deixa o e-mail e a senha preenchidos na tela de login depois de sair
+      this.credentials = { password: '', email: '', name: '' }
     }
   }
 }
